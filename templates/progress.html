@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block title %}Learning Progress - LearnHub{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>
+                <i class="fas fa-chart-line text-primary"></i> Your Learning Progress
+            </h2>
+            <p class="text-muted">Track your learning journey</p>
+        </div>
+    </div>
+    
+    <!-- Overall Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="stat-card card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <h3 class="text-primary mb-2">{{ total_hours }}</h3>
+                    <p class="text-muted mb-0">Hours Learned</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="stat-card card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <h3 class="text-success mb-2">{{ completed_resources }}</h3>
+                    <p class="text-muted mb-0">Resources Completed</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="stat-card card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <h3 class="text-info mb-2">{{ skills|length }}</h3>
+                    <p class="text-muted mb-0">Skills Developed</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="stat-card card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <h3 class="text-warning mb-2">↗️</h3>
+                    <p class="text-muted mb-0">Upward Trend</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Skills Progress -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-bottom">
+            <h5 class="mb-0">Skills & Proficiency Levels</h5>
+        </div>
+        <div class="card-body">
+            {% if skills %}
+            <div class="row">
+                {% for skill in skills %}
+                <div class="col-md-6 mb-4">
+                    <div class="skill-progress-item">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="mb-0">{{ skill.skill_name }}</h6>
+                            <span class="badge" style="background-color: 
+                                {% if skill.proficiency_level == 'Pro' %}#10b981
+                                {% elif skill.proficiency_level == 'Intermediate' %}#f59e0b
+                                {% else %}#3b82f6
+                                {% endif %}">
+                                {{ skill.proficiency_level }}
+                            </span>
+                        </div>
+                        
+                        <div class="progress mb-2">
+                            {% set progress = (skill.hours_learned / 100) * 100 %}
+                            {% if progress > 100 %}{% set progress = 100 %}{% endif %}
+                            <div class="progress-bar bg-primary" role="progressbar" style="width: {{ progress }}%" 
+                                 aria-valuenow="{{ progress }}" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                        
+                        <div class="row text-sm mb-2">
+                            <div class="col-6">
+                                <small class="text-muted">
+                                    <i class="fas fa-clock"></i> {{ skill.hours_learned }} hours
+                                </small>
+                            </div>
+                            <div class="col-6 text-end">
+                                <small class="text-muted">
+                                    <i class="fas fa-check"></i> {{ skill.resources_completed }} resources
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <small class="text-muted">
+                            {% if skill.proficiency_level == 'Beginner' %}
+                                Learn 20 more hours to reach Intermediate
+                            {% elif skill.proficiency_level == 'Intermediate' %}
+                                Learn {{ 100 - skill.hours_learned }} more hours to reach Pro
+                            {% else %}
+                                You're an expert in this skill!
+                            {% endif %}
+                        </small>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-4">
+                <p class="text-muted">No skills tracked yet. Start learning to track your progress!</p>
+                <a href="/recommendations" class="btn btn-primary">
+                    <i class="fas fa-lightbulb"></i> Start Learning
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Learning Milestones -->
+    <div class="card border-0 shadow-sm mt-4">
+        <div class="card-header bg-white border-bottom">
+            <h5 class="mb-0">Learning Milestones</h5>
+        </div>
+        <div class="card-body">
+            <div class="milestone-list">
+                <div class="milestone-item {% if completed_resources >= 1 %}completed{% endif %}">
+                    <i class="fas fa-check-circle"></i>
+                    <div>
+                        <strong>First Resource Completed</strong>
+                        <small class="d-block text-muted">Complete your first learning resource</small>
+                    </div>
+                </div>
+                
+                <div class="milestone-item {% if completed_resources >= 5 %}completed{% endif %}">
+                    <i class="fas fa-check-circle"></i>
+                    <div>
+                        <strong>5 Resources Completed</strong>
+                        <small class="d-block text-muted">Complete 5 learning resources</small>
+                    </div>
+                </div>
+                
+                <div class="milestone-item {% if total_hours >= 10 %}completed{% endif %}">
+                    <i class="fas fa-check-circle"></i>
+                    <div>
+                        <strong>10 Hours Learned</strong>
+                        <small class="d-block text-muted">Reach 10 hours of learning</small>
+                    </div>
+                </div>
+                
+                <div class="milestone-item {% if total_hours >= 50 %}completed{% endif %}">
+                    <i class="fas fa-check-circle"></i>
+                    <div>
+                        <strong>50 Hours Master</strong>
+                        <small class="d-block text-muted">Reach 50 hours of learning</small>
+                    </div>
+                </div>
+                
+                <div class="milestone-item {% if skills|length >= 3 %}completed{% endif %}">
+                    <i class="fas fa-check-circle"></i>
+                    <div>
+                        <strong>Multi-Skill Learner</strong>
+                        <small class="d-block text-muted">Learn 3 different skills</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.skill-progress-item {
+    padding: 1rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    transition: all 0.3s;
+}
+
+.skill-progress-item:hover {
+    border-color: #667eea;
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.1);
+}
+
+.milestone-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.milestone-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    border-left: 4px solid #e5e7eb;
+    background-color: #f9fafb;
+    border-radius: 4px;
+    opacity: 0.6;
+    transition: all 0.3s;
+}
+
+.milestone-item.completed {
+    border-left-color: #10b981;
+    background-color: #ecfdf5;
+    opacity: 1;
+}
+
+.milestone-item i {
+    font-size: 1.5rem;
+    color: #e5e7eb;
+}
+
+.milestone-item.completed i {
+    color: #10b981;
+}
+
+.milestone-item strong {
+    color: #374151;
+    font-weight: 600;
+}
+
+.milestone-item:hover {
+    transform: translateX(4px);
+}
+</style>
+{% endblock %}

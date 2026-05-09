@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block title %}Set Preferences - LearnHub{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-body p-5">
+                    <div class="text-center mb-5">
+                        <i class="fas fa-cogs fa-3x text-primary mb-3"></i>
+                        <h1 class="h3">Set Your Learning Preferences</h1>
+                        <p class="text-muted">Tell us about your learning goals so we can recommend the best resources</p>
+                    </div>
+                    
+                    <form id="preferencesForm">
+                        <div class="mb-4">
+                            <label for="learning_domain" class="form-label fw-bold">What do you want to learn? <span class="text-danger">*</span></label>
+                            <select class="form-select form-select-lg" id="learning_domain" name="learning_domain" required>
+                                <option value="">Select a learning domain...</option>
+                                <option value="Python">Python Programming</option>
+                                <option value="JavaScript">JavaScript & Web Development</option>
+                                <option value="Web Development">Full-Stack Web Development</option>
+                                <option value="Data Science">Data Science & Analytics</option>
+                                <option value="Machine Learning">Machine Learning & AI</option>
+                                <option value="React">React & Frontend</option>
+                                <option value="Node.js">Node.js & Backend</option>
+                                <option value="Django">Django & Flask</option>
+                                <option value="Database">Database Design & SQL</option>
+                                <option value="DevOps">DevOps & Cloud</option>
+                                <option value="Mobile Development">Mobile Development</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="skill_level" class="form-label fw-bold">What's your current skill level? <span class="text-danger">*</span></label>
+                            <div class="skill-level-selector">
+                                <div class="skill-option">
+                                    <input type="radio" id="beginner" name="skill_level" value="Beginner" checked>
+                                    <label for="beginner" class="skill-label">
+                                        <i class="fas fa-star"></i>
+                                        <div>
+                                            <strong>Beginner</strong>
+                                            <small>Just starting out</small>
+                                        </div>
+                                    </label>
+                                </div>
+                                
+                                <div class="skill-option">
+                                    <input type="radio" id="intermediate" name="skill_level" value="Intermediate">
+                                    <label for="intermediate" class="skill-label">
+                                        <i class="fas fa-star-half-alt"></i>
+                                        <div>
+                                            <strong>Intermediate</strong>
+                                            <small>Some experience</small>
+                                        </div>
+                                    </label>
+                                </div>
+                                
+                                <div class="skill-option">
+                                    <input type="radio" id="pro" name="skill_level" value="Pro">
+                                    <label for="pro" class="skill-label">
+                                        <i class="fas fa-star"></i>
+                                        <div>
+                                            <strong>Pro</strong>
+                                            <small>Advanced level</small>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="budget_category" class="form-label fw-bold">What's your budget? <span class="text-danger">*</span></label>
+                            <div class="budget-selector">
+                                <div class="budget-option">
+                                    <input type="radio" id="free" name="budget_category" value="Free" checked>
+                                    <label for="free" class="budget-label">
+                                        <i class="fas fa-gift"></i>
+                                        <div>
+                                            <strong>Free</strong>
+                                            <small>Free resources only</small>
+                                        </div>
+                                    </label>
+                                </div>
+                                
+                                <div class="budget-option">
+                                    <input type="radio" id="budget_friendly" name="budget_category" value="Budget-Friendly">
+                                    <label for="budget_friendly" class="budget-label">
+                                        <i class="fas fa-coins"></i>
+                                        <div>
+                                            <strong>Budget-Friendly</strong>
+                                            <small>Affordable options</small>
+                                        </div>
+                                    </label>
+                                </div>
+                                
+                                <div class="budget-option">
+                                    <input type="radio" id="premium" name="budget_category" value="Premium">
+                                    <label for="premium" class="budget-label">
+                                        <i class="fas fa-crown"></i>
+                                        <div>
+                                            <strong>Premium</strong>
+                                            <small>Any price</small>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="learning_style" class="form-label fw-bold">Preferred learning style</label>
+                            <select class="form-select" id="learning_style" name="learning_style">
+                                <option value="">Choose a style...</option>
+                                <option value="Video Tutorials">Video Tutorials</option>
+                                <option value="Written Guides">Written Guides & Documentation</option>
+                                <option value="Interactive Coding">Interactive Coding</option>
+                                <option value="Projects">Project-Based Learning</option>
+                                <option value="Mixed">Mixed Media</option>
+                            </select>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-check-circle"></i> Continue to Dashboard
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .skill-level-selector {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin-top: 15px;
+    }
+    
+    .skill-option, .budget-option {
+        position: relative;
+    }
+    
+    .skill-option input, .budget-option input {
+        display: none;
+    }
+    
+    .skill-label, .budget-label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        cursor: pointer;
+        text-align: center;
+        transition: all 0.3s;
+    }
+    
+    .skill-label i, .budget-label i {
+        font-size: 1.5rem;
+        margin-right: 10px;
+        color: #6c757d;
+    }
+    
+    .skill-label small, .budget-label small {
+        display: block;
+        color: #6c757d;
+    }
+    
+    .skill-option input:checked + .skill-label,
+    .budget-option input:checked + .budget-label {
+        border-color: #0d6efd;
+        background-color: #e7f1ff;
+    }
+    
+    .skill-option input:checked + .skill-label i,
+    .budget-option input:checked + .budget-label i {
+        color: #0d6efd;
+    }
+    
+    .skill-label:hover, .budget-label:hover {
+        border-color: #0d6efd;
+    }
+    
+    .budget-selector {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin-top: 15px;
+    }
+</style>
+
+<script>
+document.getElementById('preferencesForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = {
+        learning_domain: document.getElementById('learning_domain').value,
+        skill_level: document.querySelector('input[name="skill_level"]:checked').value,
+        budget_category: document.querySelector('input[name="budget_category"]:checked').value,
+        learning_style: document.getElementById('learning_style').value
+    };
+    
+    try {
+        const response = await fetch('/preferences', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(formData)
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            window.location.href = data.redirect || '/dashboard';
+        } else {
+            alert(data.message || 'Failed to save preferences');
+        }
+    } catch (error) {
+        alert('Error: ' + error.message);
+    }
+});
+</script>
+{% endblock %}

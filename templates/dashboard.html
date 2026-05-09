@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - LearnHub{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Welcome Section -->
+    <div class="row mb-4">
+        <div class="col-lg-8">
+            <div class="welcome-card bg-gradient-primary text-white rounded-lg p-4 shadow-sm">
+                <h2 class="mb-2">Welcome back, {{ user.first_name or user.username }}! 👋</h2>
+                <p class="mb-0">You're learning <strong>{{ preferences.learning_domain }}</strong> at <strong>{{ preferences.skill_level }}</strong> level</p>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <a href="/preferences" class="btn btn-outline-primary w-100">
+                <i class="fas fa-edit"></i> Update Preferences
+            </a>
+        </div>
+    </div>
+    
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-6 col-lg-3 mb-3">
+            <div class="stat-card card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-2">Resources Watched</p>
+                            <h3 class="mb-0">{{ stats.total_watched }}</h3>
+                        </div>
+                        <i class="fas fa-play-circle fa-3x text-primary opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3 mb-3">
+            <div class="stat-card card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-2">Completed</p>
+                            <h3 class="mb-0">{{ stats.completed_resources }}</h3>
+                        </div>
+                        <i class="fas fa-check-circle fa-3x text-success opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3 mb-3">
+            <div class="stat-card card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-2">Saved Resources</p>
+                            <h3 class="mb-0">{{ stats.total_saved }}</h3>
+                        </div>
+                        <i class="fas fa-bookmark fa-3x text-warning opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3 mb-3">
+            <div class="stat-card card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-2">Learning Streak</p>
+                            <h3 class="mb-0">0 days</h3>
+                        </div>
+                        <i class="fas fa-fire fa-3x text-danger opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Recommendations Section -->
+        <div class="col-lg-8 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-bottom">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-lightbulb text-primary"></i> Personalized Recommendations
+                        </h5>
+                        <a href="/recommendations" class="btn btn-sm btn-outline-primary">View All</a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% if recommendations %}
+                            {% for rec in recommendations %}
+                            <div class="col-md-6 mb-4">
+                                <div class="resource-card card h-100 border-0 shadow-sm hover-shadow">
+                                    <div class="resource-thumbnail" style="background-image: url('{{ rec.thumbnail or "https://via.placeholder.com/300x200?text=Learning+Resource" }}'); background-size: cover; height: 150px; position: relative;">
+                                        <span class="badge badge-type position-absolute top-0 end-0 m-2">{{ rec.type }}</span>
+                                    </div>
+                                    <div class="card-body d-flex flex-column">
+                                        <h6 class="card-title">{{ rec.title }}</h6>
+                                        <p class="card-text text-muted small mb-2">{{ rec.platform }}</p>
+                                        <div class="mb-auto">
+                                            {% if rec.rating %}
+                                            <small class="text-warning">
+                                                <i class="fas fa-star"></i> {{ rec.rating }}
+                                            </small>
+                                            {% endif %}
+                                        </div>
+                                        <small class="text-success mb-3">{{ rec.reason }}</small>
+                                        <div class="d-flex gap-2">
+                                            <a href="{{ rec.url }}" target="_blank" class="btn btn-sm btn-primary flex-grow-1">
+                                                <i class="fas fa-external-link-alt"></i> View
+                                            </a>
+                                            <button onclick="saveResource({{ rec.resource_id }})" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-bookmark"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                        <div class="col-12">
+                            <div class="text-center py-5">
+                                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">No recommendations yet. Complete your learning preferences first.</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recent Activity Section -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-bottom">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history text-info"></i> Recent Activity
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="activity-list">
+                        {% if recent_activity %}
+                            {% for activity in recent_activity %}
+                            <div class="activity-item border-bottom pb-3 mb-3">
+                                <p class="mb-1 small">
+                                    <strong>{{ activity.resource.title }}</strong>
+                                </p>
+                                <small class="text-muted">
+                                    <i class="fas fa-clock"></i> {{ activity.watched_at.strftime('%b %d, %I:%M %p') }}
+                                </small>
+                                {% if activity.is_completed %}
+                                <span class="badge bg-success">Completed</span>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                        <div class="text-center py-4">
+                            <p class="text-muted">No activity yet. Start learning!</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Links -->
+            <div class="card border-0 shadow-sm mt-3">
+                <div class="card-header bg-white border-bottom">
+                    <h5 class="mb-0">Quick Links</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="/recommendations" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-lightbulb"></i> Recommendations
+                        </a>
+                        <a href="/search" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-search"></i> Search Resources
+                        </a>
+                        <a href="/saved" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-bookmark"></i> Saved Resources
+                        </a>
+                        <a href="/progress" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-chart-line"></i> My Progress
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .hover-shadow:hover {
+        box-shadow: 0 8px 16px rgba(0,0,0,0.1) !important;
+        transition: all 0.3s;
+    }
+    
+    .resource-thumbnail {
+        position: relative;
+    }
+    
+    .badge-type {
+        background: rgba(0,0,0,0.5);
+        color: white;
+        font-size: 0.75rem;
+    }
+    
+    .activity-item:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+</style>
+
+<script>
+function saveResource(resourceId) {
+    fetch(`/api/resource/${resourceId}/save`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ collection: null })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            alert('Resource saved successfully!');
+        } else {
+            alert(data.message || 'Failed to save resource');
+        }
+    })
+    .catch(err => console.error('Error:', err));
+}
+</script>
+{% endblock %}

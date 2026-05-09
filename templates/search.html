@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block title %}Search - LearnHub{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Search Form -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <h2 class="mb-4">Search Learning Resources</h2>
+            
+            <form id="searchForm" class="row g-3">
+                <div class="col-12 col-md-6">
+                    <input type="text" class="form-control" id="search_q" name="q" placeholder="Search by title, topic..." value="{{ query }}">
+                </div>
+                
+                <div class="col-12 col-md-2">
+                    <select class="form-select" id="search_type" name="type">
+                        <option value="">All Types</option>
+                        <option value="Video" {% if resource_type == 'Video' %}selected{% endif %}>Video</option>
+                        <option value="Course" {% if resource_type == 'Course' %}selected{% endif %}>Course</option>
+                        <option value="GitHub" {% if resource_type == 'GitHub' %}selected{% endif %}>GitHub</option>
+                        <option value="Documentation" {% if resource_type == 'Documentation' %}selected{% endif %}>Documentation</option>
+                        <option value="Practice" {% if resource_type == 'Practice' %}selected{% endif %}>Practice</option>
+                    </select>
+                </div>
+                
+                <div class="col-12 col-md-2">
+                    <select class="form-select" id="search_level" name="level">
+                        <option value="">All Levels</option>
+                        <option value="Beginner" {% if skill_level == 'Beginner' %}selected{% endif %}>Beginner</option>
+                        <option value="Intermediate" {% if skill_level == 'Intermediate' %}selected{% endif %}>Intermediate</option>
+                        <option value="Pro" {% if skill_level == 'Pro' %}selected{% endif %}>Pro</option>
+                    </select>
+                </div>
+                
+                <div class="col-12 col-md-2">
+                    <select class="form-select" id="search_budget" name="budget">
+                        <option value="">All Budgets</option>
+                        <option value="Free" {% if budget == 'Free' %}selected{% endif %}>Free</option>
+                        <option value="Budget-Friendly" {% if budget == 'Budget-Friendly' %}selected{% endif %}>Affordable</option>
+                        <option value="Premium" {% if budget == 'Premium' %}selected{% endif %}>Premium</option>
+                    </select>
+                </div>
+                
+                <div class="col-12 col-md-0">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Results -->
+    <div class="row">
+        <div class="col-12">
+            {% if results.items %}
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3>Search Results ({{ results.total }} found)</h3>
+                <small class="text-muted">Page {{ results.page }} of {{ results.pages }}</small>
+            </div>
+            
+            <div class="row">
+                {% for resource in results.items %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card resource-card h-100 shadow-sm">
+                        <div style="height: 150px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-book fa-3x text-white opacity-50"></i>
+                        </div>
+                        
+                        <div class="card-body d-flex flex-column">
+                            <div class="mb-2">
+                                <span class="badge badge-primary">{{ resource.resource_type }}</span>
+                                {% if resource.skill_level %}
+                                <span class="badge badge-secondary">{{ resource.skill_level }}</span>
+                                {% endif %}
+                                {% if resource.budget_type %}
+                                <span class="badge" style="background-color: #10b981;">{{ resource.budget_type }}</span>
+                                {% endif %}
+                            </div>
+                            
+                            <h5 class="card-title">{{ resource.title }}</h5>
+                            
+                            <p class="card-text text-muted small mb-2">
+                                <i class="fas fa-globe"></i> {{ resource.platform or resource.source_platform }}
+                            </p>
+                            
+                            {% if resource.description %}
+                            <p class="card-text small text-muted mb-3" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                {{ resource.description }}
+                            </p>
+                            {% endif %}
+                            
+                            <div class="mb-auto">
+                                {% if resource.rating %}
+                                <small class="text-warning">
+                                    <i class="fas fa-star"></i> {{ resource.rating }}/5
+                                </small>
+                                {% endif %}
+                                {% if resource.duration_hours %}
+                                <small class="d-block text-muted">
+                                    <i class="fas fa-clock"></i> {{ formatDuration(resource.duration_hours) }}
+                                </small>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mt-3 d-flex gap-2">
+                                <a href="{{ resource.url }}" target="_blank" class="btn btn-sm btn-primary flex-grow-1">
+                                    <i class="fas fa-external-link-alt"></i> Open
+                                </a>
+                                <button type="button" onclick="saveResource({{ resource.id }})" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-bookmark"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Pagination -->
+            {% if results.pages > 1 %}
+            <nav class="mt-5">
+                <ul class="pagination justify-content-center">
+                    {% if results.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="?q={{ query }}&page={{ results.prev_num }}&type={{ resource_type }}&level={{ skill_level }}&budget={{ budget }}">Previous</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">Previous</span>
+                    </li>
+                    {% endif %}
+                    
+                    {% for page_num in results.iter_pages() %}
+                        {% if page_num %}
+                            {% if page_num == results.page %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ page_num }}</span>
+                            </li>
+                            {% else %}
+                            <li class="page-item">
+                                <a class="page-link" href="?q={{ query }}&page={{ page_num }}&type={{ resource_type }}&level={{ skill_level }}&budget={{ budget }}">{{ page_num }}</a>
+                            </li>
+                            {% endif %}
+                        {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if results.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?q={{ query }}&page={{ results.next_num }}&type={{ resource_type }}&level={{ skill_level }}&budget={{ budget }}">Next</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">Next</span>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+            
+            {% else %}
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                    <h4>No resources found</h4>
+                    <p class="text-muted">Try adjusting your search filters or explore recommendations</p>
+                    <a href="/recommendations" class="btn btn-primary">
+                        <i class="fas fa-lightbulb"></i> View Recommendations
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function formatDuration(hours) {
+    if (!hours) return 'Unknown duration';
+    if (hours < 1) return Math.round(hours * 60) + ' min';
+    return Math.round(hours) + ' hours';
+}
+
+document.getElementById('searchForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const q = document.getElementById('search_q').value;
+    const type = document.getElementById('search_type').value;
+    const level = document.getElementById('search_level').value;
+    const budget = document.getElementById('search_budget').value;
+    
+    const params = new URLSearchParams({
+        q: q,
+        type: type,
+        level: level,
+        budget: budget
+    });
+    
+    window.location.href = '/search?' + params.toString();
+});
+</script>
+{% endblock %}

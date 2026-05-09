@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Recommendations - LearnHub{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>
+                <i class="fas fa-lightbulb text-primary"></i> Personalized Recommendations
+            </h2>
+            <p class="text-muted">Resources selected just for you</p>
+        </div>
+    </div>
+    
+    {% if recommendations %}
+    <div class="row">
+        {% for rec in recommendations %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card resource-card h-100 shadow-sm">
+                <div style="height: 180px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; position: relative;">
+                    {% if rec.thumbnail %}
+                    <img src="{{ rec.thumbnail }}" alt="{{ rec.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    {% else %}
+                    <i class="fas fa-book fa-3x text-white opacity-50"></i>
+                    {% endif %}
+                    <span class="badge badge-type position-absolute top-0 end-0 m-2">{{ rec.type }}</span>
+                    <span class="badge bg-success position-absolute top-0 start-0 m-2">
+                        Score: {{ "%.1f"|format(rec.score * 100) }}%
+                    </span>
+                </div>
+                
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">{{ rec.title }}</h5>
+                    
+                    <p class="card-text text-muted small mb-2">
+                        <i class="fas fa-globe"></i> {{ rec.platform }}
+                    </p>
+                    
+                    <div class="mb-3">
+                        {% if rec.rating %}
+                        <small class="text-warning">
+                            <i class="fas fa-star"></i> {{ rec.rating }}/5
+                        </small>
+                        {% endif %}
+                        {% if rec.duration %}
+                        <small class="d-block text-muted">
+                            <i class="fas fa-clock"></i> {{ rec.duration }} hours
+                        </small>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="recommendation-reason mb-3">
+                        <small class="badge bg-info text-dark" style="background-color: #3b82f6 !important;">
+                            <i class="fas fa-check-circle"></i> {{ rec.reason }}
+                        </small>
+                    </div>
+                    
+                    <div class="mt-auto d-flex gap-2">
+                        <a href="{{ rec.url }}" target="_blank" class="btn btn-sm btn-primary flex-grow-1">
+                            <i class="fas fa-external-link-alt"></i> Open Resource
+                        </a>
+                        <button type="button" class="btn btn-sm btn-outline-primary" 
+                                onclick="saveResource({{ rec.resource_id }})">
+                            <i class="fas fa-bookmark"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% if total_pages > 1 %}
+    <nav class="mt-5">
+        <ul class="pagination justify-content-center">
+            {% if page > 1 %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1">First</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page - 1 }}">Previous</a>
+            </li>
+            {% endif %}
+            
+            {% for p in range(max(1, page - 2), min(total_pages + 1, page + 3)) %}
+                {% if p == page %}
+                <li class="page-item active">
+                    <span class="page-link">{{ p }}</span>
+                </li>
+                {% else %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ p }}">{{ p }}</a>
+                </li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if page < total_pages %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page + 1 }}">Next</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ total_pages }}">Last</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+    
+    {% else %}
+    <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5">
+            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+            <h4>No recommendations available</h4>
+            <p class="text-muted">Complete your learning preferences to get personalized recommendations</p>
+            <a href="/preferences" class="btn btn-primary">
+                <i class="fas fa-cogs"></i> Set Preferences
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+async function saveResource(resourceId) {
+    try {
+        const response = await fetch(`/api/resource/${resourceId}/save`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ collection: null })
+        });
+        
+        const data = await response.json();
+        if (data.success) {
+            showNotification('Resource saved successfully!', 'success');
+        } else {
+            showNotification(data.message || 'Failed to save resource', 'error');
+        }
+    } catch (error) {
+        showNotification('Error: ' + error.message, 'error');
+    }
+}
+</script>
+{% endblock %}
